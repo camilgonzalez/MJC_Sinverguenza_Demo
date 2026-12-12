@@ -1,0 +1,18 @@
+# Archivos editables de diseño
+*.psd
+*.psb
+*.ai
+*.indd
+*.idml
+
+# Referencias de diseño
+/referencias/
+
+# Archivos duplicados
+- index.html
+- styles.css
+- script.js
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store
