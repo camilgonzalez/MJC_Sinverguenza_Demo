@@ -35,7 +35,7 @@
   --texto-tam: .8125rem;        --texto-int: 1rem;         /* 13 / 16 */
   --destacado-tam: 1rem;        --destacado-int: 1.1875rem;/* 16 / 19 */
   --etiqueta-tam: .75rem;                                  /* 12 */
-  --credito-tam: .625rem;       --credito-int: .8125rem;   /* 10 / 13 */
+  --credito-tam: .5rem;         --credito-int: .6875rem;   /* 8 / 11 */
   --texto-tracking: 0.01em;     /* espaciado entre letras del texto continuo */
 
   /* Ancho de la página. En móvil ocupa toda la pantalla. */
@@ -45,31 +45,48 @@
      Ejemplo: calc(100 * var(--u)) = 100 px en Illustrator. No modificar. */
   --u: calc(100cqw / 390);
 
-  /* Puntos de las líneas: grosor y separación */
-  --punto-grosor: .85px;
-  --punto-separacion: 2.835px;
+  /* Puntos de las líneas: diámetro y separación, iguales a los de los SVG de cubiertos.
+     La composición 06 usa un punteado más fino (ver su bloque). */
+  --punto-grosor: 1.701px;
+  --punto-separacion: 4.252px;
 
   /* Espacios en blanco entre composiciones (px de la mesa de trabajo) */
   --espacio-portada-c02: 80.5;
   --espacio-c02-c03: 74;
   --espacio-c03-c04: 90;
   --espacio-c04-c05: 60;
-  --espacio-c05-t1: 72;
-  --espacio-t1-c06: 83;
+  --espacio-c05-t1: 90;
+  --espacio-t1-c06: 107;
   --espacio-c06-t2: 94;
   --espacio-t2-c07: 77.5;
-  --espacio-c07-cierre: 58;
-  --espacio-cierre-etiqueta: 75;
+  --espacio-c07-cierre: 163;
+  --espacio-cierre-etiqueta: 163;
   --espacio-etiqueta-footer: 68;
 
   /* DURACIÓN DE LAS ANIMACIONES
-     Cuánto scroll dura cada escena fija. 100svh = una pantalla completa.
-     Más alto = más lento. Los momentos de cada cambio están en script.js */
-  --c01-duracion: 85svh;
+     Cuánto scroll permanece anclada cada composición, en % del alto de pantalla
+     (100 = una pantalla completa). Más alto = más lento.
+     Los momentos internos de cada animación están en script.js */
+  --c01-duracion: 210;
+  --c02-duracion: 170;
+  --c03-duracion: 100;
+  --c04-duracion: 95;
+  --c05-duracion: 140;
+  --c06-duracion: 140;
+  --c07-duracion: 300;
+  --cierre-duracion: 130;
 
   /* Cabecera */
   --cabecera-alto: 90px;
   --cabecera-visible: 30px;     /* franja con la barra que queda fija al bajar */
+
+  /* Alto útil para centrar: promedio entre el navegador móvil con y sin su barra,
+     para que el centro no salte cuando esa barra se esconde */
+  --alto-pantalla: calc((100svh + 100lvh) / 2);
+
+  /* Relevo de lectura: separación con la que un texto recién entra por abajo
+     cuando lo anterior ya salió por arriba */
+  --relevo: calc(100lvh - var(--cabecera-visible));
 }
 
 @media (min-width: 481px) {
@@ -115,6 +132,12 @@ strong { font-weight: 700; letter-spacing: 0; }
   width: var(--ancho-pagina);
   margin-inline: auto;
   background: var(--fondo);
+  overflow-x: clip;             /* recorta lo que sale de escena sin romper el anclaje */
+}
+
+@media (min-width: 481px) {     /* escritorio: las piezas salen por el borde de la ventana */
+  body { overflow-x: clip; }
+  .pagina { overflow-x: visible; }
 }
 
 /* Lienzo: área gráfica. Pieza: recurso ubicado con --x, --y, --w */
@@ -147,11 +170,14 @@ strong { font-weight: 700; letter-spacing: 0; }
 .destacado { font: italic 300 var(--destacado-tam)/var(--destacado-int) var(--kyoto); }
 .destacado--rojo { color: var(--rojo); }
 .destacado--morado { color: var(--morado); }
+/* Pie de imagen (todo el proyecto): descripción y, debajo, la fuente en cursiva */
 .credito {
-  font: italic 300 var(--credito-tam)/var(--credito-int) var(--inter);
+  font: 300 var(--credito-tam)/var(--credito-int) var(--inter);
   color: var(--texto);
   text-align: left;
 }
+.credito__descripcion, .credito__fuente { display: block; }
+.credito__fuente { font-style: italic; }
 
 /* Trazo de puntos redondos: tamaño y separación constantes */
 .punteado {
@@ -161,6 +187,7 @@ strong { font-weight: 700; letter-spacing: 0; }
   stroke-linecap: round;
   stroke-dasharray: 0 var(--punto-separacion);
 }
+.solo-animada { display: none; }
 
 .solo-lectores {
   position: absolute; width: 1px; height: 1px;
@@ -214,7 +241,9 @@ strong { font-weight: 700; letter-spacing: 0; }
 .autoria { position: absolute; left: calc(201 * var(--u)); top: 0; white-space: nowrap; }
 .c01-escena { margin-top: calc(84 * var(--u)); }
 .c01-fila { margin-top: calc(33.5 * var(--u)); }
-.c01-texto { margin: calc(185.5 * var(--u)) 0 0 calc(100 * var(--u)); width: calc(256 * var(--u)); }
+.c01-cita { margin: calc(72 * var(--u)) 0 0 calc(15.5 * var(--u)); }
+.c01-linea { display: block; width: 100%; height: auto; margin-top: calc(9.5 * var(--u)); }
+.c01-texto { margin: -7px 0 0 calc(100 * var(--u)); width: calc(256 * var(--u)); }
 
 /* ---- COMPOSICIÓN 02 — Manzana partida y mordida ---- */
 .c02 { padding-top: calc(var(--espacio-portada-c02) * var(--u)); }
@@ -228,22 +257,22 @@ strong { font-weight: 700; letter-spacing: 0; }
 /* ---- COMPOSICIÓN 03 — Primero hay que comer ---- */
 .c03 { padding-top: calc(var(--espacio-c02-c03) * var(--u)); }
 .c03-cita { margin-left: calc(110 * var(--u)); width: calc(232 * var(--u)); }
-.c03-linea { display: block; width: 100%; height: auto; margin-top: calc(-61 * var(--u)); pointer-events: none; }
+.c03-linea { display: block; width: 100%; height: auto; margin-top: calc(-54.5 * var(--u)); pointer-events: none; }
 .c03-texto { margin: calc(13 * var(--u)) 0 0 calc(28.5 * var(--u)); width: calc(285 * var(--u)); }
 .c03-texto strong { letter-spacing: inherit; }
 
 /* ---- COMPOSICIÓN 04 — Fronteras ---- */
 .c04 { padding-top: calc(var(--espacio-c03-c04) * var(--u)); }
-.fronteras { margin-left: calc(18 * var(--u)); }
+.fronteras { margin-inline: calc(18 * var(--u)) calc(20 * var(--u)); }
 .frontera { display: flex; align-items: baseline; white-space: nowrap; }
 .frontera + .frontera { margin-top: 15px; }
 .frontera:last-child { margin-top: 17px; }
-.frontera__linea { flex: none; width: calc(var(--largo) * var(--u)); height: 2px; margin-inline: 4px; overflow: hidden; }
+.frontera__linea { flex: 1 1 0; width: 0; height: 2px; margin-inline: 5px; overflow: hidden; }
 .c04-texto { margin: calc(41 * var(--u)) 0 0 calc(106 * var(--u)); width: calc(254 * var(--u)); }
 
 /* ---- COMPOSICIÓN 05 — Adán y Eva ---- */
 .c05 { padding-top: calc(var(--espacio-c04-c05) * var(--u)); }
-.c05-escena { position: relative; height: calc(430 * var(--u)); min-height: calc(290 * var(--u) + 100px); }
+.c05-cuadro { position: relative; height: calc(444.5 * var(--u)); }
 .c05-marco { overflow: hidden; }
 .c05-circulo, .c05-fragmento {
   position: absolute;
@@ -253,17 +282,16 @@ strong { font-weight: 700; letter-spacing: 0; }
   border-radius: 50%;
 }
 .c05-circulo { top: calc(102 * var(--u)); background: var(--rojo); }
-.c05-fragmento { top: calc(354 * var(--u)); overflow: hidden; }
-/* El crédito va en una columna angosta para dejar libre la bajada del círculo */
-.c05 .credito { margin: 8px 0 0 calc(18 * var(--u)); width: calc(132 * var(--u)); }
-.c05-texto { margin: calc(85 * var(--u)) 0 0 calc(106.5 * var(--u)); width: calc(258 * var(--u)); }
+.c05-fragmento { top: calc(368.5 * var(--u)); overflow: hidden; }
+.c05 .credito { margin: 8px 0 0 calc(11.5 * var(--u)); width: calc(370 * var(--u)); }
+.c05-texto { margin: calc(116.5 * var(--u)) 0 0 calc(106.5 * var(--u)); width: calc(258 * var(--u)); }
 
 /* ---- TRANSICIÓN 1 ---- */
 .transicion-1 { padding-top: calc(var(--espacio-c05-t1) * var(--u)); }
 .transicion-1 .texto { margin-left: calc(18 * var(--u)); width: calc(254 * var(--u)); }
 
 /* ---- COMPOSICIÓN 06 — Privado / Público ---- */
-.c06 { padding-top: calc(var(--espacio-t1-c06) * var(--u)); }
+.c06 { padding-top: calc(var(--espacio-t1-c06) * var(--u)); --punto-grosor: 1.134px; --punto-separacion: 2.835px; }
 .c06-grafica--mordida { margin-top: calc(25 * var(--u)); }
 .c06-texto { margin: calc(75 * var(--u)) 0 0 calc(106 * var(--u)); width: calc(246 * var(--u)); }
 
@@ -273,7 +301,7 @@ strong { font-weight: 700; letter-spacing: 0; }
 
 /* ---- COMPOSICIÓN 07 — Balanza ---- */
 .c07 { padding-top: calc(var(--espacio-t2-c07) * var(--u)); }
-.c07-balanza { display: block; width: 100%; height: auto; }
+.c07-balanza { display: block; width: 100%; height: auto; overflow: visible; }
 .c07-silueta { fill: var(--fondo); }
 .c07-texto { margin: calc(57.5 * var(--u)) 0 0 calc(109 * var(--u)); width: calc(242 * var(--u)); }
 .c07-texto .texto + .texto { margin-top: 3px; }
@@ -318,19 +346,83 @@ strong { font-weight: 700; letter-spacing: 0; }
 
 /* 7. MODO ANIMADO
    ========================================================================== */
+.con-animacion .solo-estatica { display: none; }
+.con-animacion .solo-animada { display: block; }
 
-/* ---- COMPOSICIÓN 01 ----
-   La gráfica queda fija arriba mientras dura la escena. El texto viene después
-   de la escena, por lo que nunca se cruza con los gráficos. */
-.con-animacion .c01-escena { height: calc(200 * var(--u) + var(--c01-duracion)); }
-.con-animacion .c01-grafica { position: sticky; top: calc(var(--cabecera-visible) + 28px); }
+/* ---- Sistema común a todas las composiciones ----
+   1. Entrada: el escenario sube con la página hasta el centro de la pantalla.
+   2. Transformación: queda anclado mientras dura la escena (--duracion).
+   3. Liberación: sigue su camino y recién entonces aparece el contenido .tras
+   --alto-escenario lo mide script.js, porque depende del ancho de la pantalla. */
+.con-animacion .escena,
+.con-animacion .tras {
+  /* espacio que queda arriba (y abajo) del escenario cuando está centrado */
+  --margen-centro: max(0px, (var(--alto-pantalla) - var(--cabecera-visible) - var(--alto-escenario, 200px)) / 2);
+}
+.con-animacion .escena::after {          /* recorrido de scroll de la escena */
+  content: "";
+  display: block;
+  height: calc(var(--duracion) * 1svh);
+}
+.con-animacion .escenario {
+  position: sticky;
+  top: calc(var(--cabecera-visible) + var(--margen-centro));
+}
+
+/* Centrado horizontal (--centrar, en px de la mesa). Se aplica al grupo y nunca a
+   las piezas, para no chocar con los movimientos de cada elemento. */
+.con-animacion .c01-mesa,
+.con-animacion .c01-fila,
+.con-animacion .solo-animada { translate: calc(var(--centrar, 0) * var(--u)) 0; }
+
+/* El contenido siguiente ocupa al menos la mitad libre de la pantalla, para que la
+   próxima composición no se asome mientras esta sigue animándose.
+   --siguiente: espacio que ya agrega la sección que viene. */
+.con-animacion .tras {
+  display: flow-root;
+  min-height: calc(var(--margen-centro) - var(--siguiente, 0) * var(--u));
+}
+
+/* ---- COMPOSICIÓN 01 ---- */
+.con-animacion .c01 { --duracion: var(--c01-duracion); --centrar: 12.7; }
 .con-animacion .c01-fila {
   position: absolute; inset: 0 auto auto 0; width: 100%;
   margin-top: 0;
-  left: calc(-9.1 * var(--u));     /* hace calzar la fila con el cuchillo derecho */
+  left: calc(-8.8 * var(--u));     /* hace calzar la fila con el cuchillo derecho */
 }
 .con-animacion .c01-ultimo { display: none; }  /* ese lugar lo ocupa el cuchillo original */
 .con-animacion .c01-tenedor,
 .con-animacion .c01-cuchillo,
 .con-animacion .c01-replica { opacity: 0; }    /* al inicio, solo la manzana */
-.con-animacion .c01-texto { margin-top: calc(72 * var(--u)); }
+
+/* ---- COMPOSICIÓN 02 ---- */
+.con-animacion .c02 { --duracion: var(--c02-duracion); --centrar: 7; --siguiente: var(--espacio-c02-c03); }
+.con-animacion .c02 { padding-top: var(--relevo); }   /* entra cuando salió el párrafo de la portada */
+.con-animacion .c02-escena { margin-top: calc(87 * var(--u)); }
+.con-animacion .c02-fragmentos { margin-top: calc(40 * var(--u)); }
+
+/* ---- COMPOSICIÓN 03 ---- */
+.con-animacion .c03 { --duracion: var(--c03-duracion); --siguiente: var(--espacio-c03-c04); }
+
+/* ---- COMPOSICIÓN 04 ---- */
+.con-animacion .c04 { --duracion: var(--c04-duracion); --siguiente: var(--espacio-c04-c05); }
+
+/* ---- COMPOSICIÓN 05 ---- */
+.con-animacion .c05 { --duracion: var(--c05-duracion); }
+.con-animacion .c05-texto {      /* en pantallas bajas se acerca, para que el estado final quepa completo */
+  margin-top: clamp(20px, calc(var(--alto-pantalla) - var(--cabecera-visible) - 444.5 * var(--u) - 100px), calc(116.5 * var(--u)));
+}
+.con-animacion .transicion-1 { padding-top: var(--relevo); }   /* entra cuando salió Adán y Eva */
+
+/* ---- COMPOSICIÓN 06 ---- */
+.con-animacion .c06 { --duracion: var(--c06-duracion); --centrar: 4; --siguiente: var(--espacio-c06-t2); }
+
+/* ---- COMPOSICIÓN 07 ---- */
+.con-animacion .c07 { --duracion: var(--c07-duracion); }
+.con-animacion .c07-texto {      /* en pantallas bajas se acerca a la balanza */
+  margin-top: clamp(12px, calc(var(--alto-pantalla) - var(--cabecera-visible) - 331 * var(--u) - 240px), calc(57.5 * var(--u)));
+}
+
+/* ---- CIERRE ---- */
+.con-animacion .cierre { --duracion: var(--cierre-duracion); padding-top: 60svh; }
+.con-animacion .etiqueta-demo { margin-top: 75svh; margin-bottom: 30svh; }
